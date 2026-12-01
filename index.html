@@ -63,6 +63,24 @@
             user-select: none;
             -webkit-user-select: none;
         }
+        /* Format pecahan matematika yang rapi */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 0.88em;
+            line-height: 1.05;
+            margin: 0 3px;
+            font-weight: 700;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 1px 4px;
+        }
+        .frac > span:last-child {
+            padding: 1px 4px 0 4px;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
@@ -243,8 +261,6 @@
                         <div class="flex items-center gap-2 text-xs text-slate-500 truncate">
                             <span id="header-subject" class="font-semibold text-emerald-700">MATEMATIKA</span>
                             <span>•</span>
-                            <span class="hidden md:inline text-slate-500">Guru: <strong class="text-slate-700">Yusri D. Hasan S.Pd</strong></span>
-                            <span class="hidden md:inline">•</span>
                             <span id="header-student-name" class="truncate font-medium text-slate-700">Nama Siswa</span>
                         </div>
                     </div>
@@ -403,10 +419,6 @@
                         <span id="res-subject" class="font-bold text-emerald-700">MATEMATIKA</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-500">Guru Mata Pelajaran</span>
-                        <span class="font-semibold text-slate-800">Yusri D. Hasan S.Pd</span>
-                    </div>
-                    <div class="flex justify-between">
                         <span class="text-slate-500">Durasi Pengerjaan</span>
                         <span id="res-duration" class="font-semibold text-slate-700">-</span>
                     </div>
@@ -449,19 +461,21 @@
          * 1. KONFIGURASI BACKEND GOOGLE APPS SCRIPT (GAS) & PENGATURAN UJIAN
          * =========================================================================
          */
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbx-YReTn2gTahmGQj1EJmIIZEkk-0NgYCXEg9blKZHFw4UUSEi3FhiPkDHjoatDAL9C1g/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbyXOlv8QwxM98_H5TD3USi-RbA_rhwmZ3QLQXl0XfdiQcamDop-U_OAl27P5USkRkrsNg/exec";
 
         const EXAM_CONFIG = {
             schoolName: "MIS MUHAMMADIYAH ILOPONU",
             examTitle: "Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027",
             classPhase: "Kelas V / Fase C",
             defaultSubject: "MATEMATIKA",
-            teacherName: "Yusri D. Hasan S.Pd",
             durationMinutes: 90, // 90 menit hitung mundur
             storagePrefix: "CBT_MIS_ILOPONU_2026_"
         };
 
-        // Daftar 21 peserta didik MIS Muhammadiyah Iloponu Kelas V
+        // Helper pembentuk HTML pecahan (pembilang/penyebut) agar mudah dibaca siswa
+        const frac = (num, den) => `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+
+        // Daftar 21 peserta didik MIS Muhammadiyah Iloponu Kelas V (cadangan jika offline)
         const FALLBACK_STUDENTS = [
             "OKTAVIANA TASYA",
             "LARA ZAHRAN BARUADI",
@@ -490,259 +504,249 @@
 
         /**
          * =========================================================================
-         * 2. BANK SOAL LENGKAP MATEMATIKA KELAS V / FASE C (20 BUTIR SOAL)
-         * Mendukung 6 Tipe Soal:
-         * - 'single'     : Pilihan Ganda Tunggal (Radio Button)
-         * - 'multiple'   : Pilihan Ganda Kompleks (Checkbox Multi-Jawaban)
-         * - 'true_false' : Benar / Salah (Pernyataan Majemuk)
-         * - 'matching'   : Menjodohkan (Pasangan Dropdown)
-         * - 'short'      : Isian Singkat (Input Teks/Angka)
-         * - 'essay'      : Uraian / Esai (Textarea - Dikoreksi Manual oleh Guru)
+         * 2. BANK SOAL RESMI SESUAI NASKAH SOAL SAS MATEMATIKA KELAS V (20 BUTIR)
+         * - Bagian I  : 15 Soal Pilihan Ganda (Nomor 1 - 15) -> Skor Otomatis (Maks 75)
+         * - Bagian II : 5 Soal Uraian Lengkap (Nomor 16 - 20) -> Tersimpan untuk Koreksi Guru
          * =========================================================================
          */
         const QUESTIONS_DATA = [
-            // --- PILIHAN GANDA TUNGGAL (1 - 8) ---
+            // --- I. PILIHAN GANDA (SOAL 1 - 15) ---
             {
                 id: "MAT-01",
                 type: "single",
-                points: 4,
-                question: "Bilangan cacah <b>74.825</b> jika dibaca dengan benar adalah ....",
+                points: 5,
+                question: "Bilangan <b>76.482</b> dibaca ....",
                 options: [
-                    { id: "A", text: "Tujuh puluh empat ribu delapan ratus dua puluh lima" },
-                    { id: "B", text: "Tujuh puluh empat ribu dua ratus delapan puluh lima" },
-                    { id: "C", text: "Tujuh ratus empat ribu delapan ratus dua puluh lima" },
-                    { id: "D", text: "Tujuh puluh ribu empat ratus delapan puluh lima" }
-                ],
-                answer: "A"
-            },
-            {
-                id: "MAT-02",
-                type: "single",
-                points: 4,
-                question: "Nilai tempat angka <b>6</b> pada bilangan <b>86.419</b> adalah ....",
-                options: [
-                    { id: "A", text: "Puluh ribuan" },
-                    { id: "B", text: "Ribuan" },
-                    { id: "C", text: "Ratusan" },
-                    { id: "D", text: "Puluhan" }
+                    { id: "A", text: "Tujuh puluh enam ribu empat ratus dua puluh" },
+                    { id: "B", text: "Tujuh puluh enam ribu empat ratus delapan puluh dua" },
+                    { id: "C", text: "Tujuh puluh enam ribu empat ratus delapan puluh" },
+                    { id: "D", text: "Tujuh ribu enam ratus delapan puluh dua" }
                 ],
                 answer: "B"
             },
             {
+                id: "MAT-02",
+                type: "single",
+                points: 5,
+                question: "Nilai tempat angka <b>7</b> pada bilangan <b>57.634</b> adalah ....",
+                options: [
+                    { id: "A", text: "satuan" },
+                    { id: "B", text: "puluhan" },
+                    { id: "C", text: "ratusan" },
+                    { id: "D", text: "ribuan" }
+                ],
+                answer: "D"
+            },
+            {
                 id: "MAT-03",
                 type: "single",
-                points: 4,
-                question: "Hasil dari operasi hitung <b>45.650 + 28.475 − 19.320</b> adalah ....",
+                points: 5,
+                question: "Urutan bilangan <b>34.050</b>, <b>35.400</b>, dan <b>30.450</b> dari yang terkecil adalah ....",
                 options: [
-                    { id: "A", text: "53.805" },
-                    { id: "B", text: "54.705" },
-                    { id: "C", text: "54.805" },
-                    { id: "D", text: "55.805" }
+                    { id: "A", text: "30.450, 34.050, 35.400" },
+                    { id: "B", text: "34.050, 30.450, 35.400" },
+                    { id: "C", text: "35.400, 34.050, 30.450" },
+                    { id: "D", text: "30.450, 35.400, 34.050" }
                 ],
-                answer: "C"
+                answer: "A"
             },
             {
                 id: "MAT-04",
                 type: "single",
-                points: 4,
-                question: "Kelipatan Persekutuan Terkecil (KPK) dari bilangan <b>12</b> dan <b>18</b> adalah ....",
+                points: 5,
+                question: "Bilangan <b>45.362</b> dapat diuraikan menjadi ....",
                 options: [
-                    { id: "A", text: "6" },
-                    { id: "B", text: "24" },
-                    { id: "C", text: "36" },
-                    { id: "D", text: "72" }
+                    { id: "A", text: "40.000 + 500 + 300 + 60 + 2" },
+                    { id: "B", text: "4.000 + 5.000 + 300 + 60 + 2" },
+                    { id: "C", text: "40.000 + 5.000 + 300 + 60 + 2" },
+                    { id: "D", text: "40.000 + 5.000 + 30 + 60 + 2" }
                 ],
                 answer: "C"
             },
             {
                 id: "MAT-05",
                 type: "single",
-                points: 4,
-                question: "Ibu membeli 24 buah jeruk dan 36 buah apel. Buah-buahan tersebut akan dimasukkan ke dalam beberapa kantong plastik dengan jumlah yang sama banyak untuk setiap jenisnya. Jumlah kantong plastik terbanyak yang dibutuhkan Ibu adalah ....",
+                points: 5,
+                question: "Hasil dari <b>23.456 + 34.218</b> adalah ....",
                 options: [
-                    { id: "A", text: "6 kantong" },
-                    { id: "B", text: "8 kantong" },
-                    { id: "C", text: "12 kantong" },
-                    { id: "D", text: "24 kantong" }
+                    { id: "A", text: "57.564" },
+                    { id: "B", text: "57.674" },
+                    { id: "C", text: "57.684" },
+                    { id: "D", text: "57.774" }
                 ],
-                answer: "C"
+                answer: "B"
             },
             {
                 id: "MAT-06",
                 type: "single",
-                points: 4,
-                question: "Hasil penjumlahan pecahan <b>2/3 + 1/4</b> adalah ....",
+                points: 5,
+                question: "Hasil dari <b>86.750 − 32.410</b> adalah ....",
                 options: [
-                    { id: "A", text: "3/7" },
-                    { id: "B", text: "3/12" },
-                    { id: "C", text: "8/12" },
-                    { id: "D", text: "11/12" }
+                    { id: "A", text: "54.240" },
+                    { id: "B", text: "54.340" },
+                    { id: "C", text: "54.440" },
+                    { id: "D", text: "118.160" }
                 ],
-                answer: "D"
+                answer: "B"
             },
             {
                 id: "MAT-07",
                 type: "single",
-                points: 4,
-                question: "Sebuah taman berbentuk persegi panjang memiliki panjang <b>18 meter</b> dan lebar <b>12 meter</b>. Keliling taman tersebut adalah ....",
+                points: 5,
+                question: "Hasil dari <b>1.125 × 4</b> adalah ....",
                 options: [
-                    { id: "A", text: "30 meter" },
-                    { id: "B", text: "60 meter" },
-                    { id: "C", text: "108 meter" },
-                    { id: "D", text: "216 meter" }
+                    { id: "A", text: "4.400" },
+                    { id: "B", text: "4.500" },
+                    { id: "C", text: "4.600" },
+                    { id: "D", text: "1.129" }
                 ],
                 answer: "B"
             },
             {
                 id: "MAT-08",
                 type: "single",
-                points: 4,
-                question: "Luas bangun datar segitiga yang memiliki panjang alas <b>16 cm</b> dan tinggi <b>10 cm</b> adalah ....",
+                points: 5,
+                question: "Hasil dari <b>8.480 : 4</b> adalah ....",
                 options: [
-                    { id: "A", text: "80 cm²" },
-                    { id: "B", text: "120 cm²" },
-                    { id: "C", text: "160 cm²" },
-                    { id: "D", text: "260 cm²" }
+                    { id: "A", text: "1.120" },
+                    { id: "B", text: "2.020" },
+                    { id: "C", text: "2.120" },
+                    { id: "D", text: "2.220" }
+                ],
+                answer: "C"
+            },
+            {
+                id: "MAT-09",
+                type: "single",
+                points: 5,
+                question: "Kelipatan persekutuan dari <b>4</b> dan <b>6</b> yang kurang dari 30 adalah ....",
+                options: [
+                    { id: "A", text: "6 dan 12" },
+                    { id: "B", text: "12 dan 24" },
+                    { id: "C", text: "8 dan 16" },
+                    { id: "D", text: "18 dan 24" }
+                ],
+                answer: "B"
+            },
+            {
+                id: "MAT-10",
+                type: "single",
+                points: 5,
+                question: "Faktor persekutuan dari <b>18</b> dan <b>24</b> adalah ....",
+                options: [
+                    { id: "A", text: "1, 2, 3, 6" },
+                    { id: "B", text: "1, 2, 4, 6" },
+                    { id: "C", text: "2, 3, 4, 6" },
+                    { id: "D", text: "1, 3, 6, 9" }
+                ],
+                answer: "A"
+            },
+            {
+                id: "MAT-11",
+                type: "single",
+                points: 5,
+                question: "KPK dari <b>6</b> dan <b>8</b> adalah ....",
+                options: [
+                    { id: "A", text: "14" },
+                    { id: "B", text: "24" },
+                    { id: "C", text: "48" },
+                    { id: "D", text: "18" }
+                ],
+                answer: "B"
+            },
+            {
+                id: "MAT-12",
+                type: "single",
+                points: 5,
+                question: "FPB dari <b>36</b> dan <b>48</b> adalah ....",
+                options: [
+                    { id: "A", text: "6" },
+                    { id: "B", text: "9" },
+                    { id: "C", text: "12" },
+                    { id: "D", text: "18" }
+                ],
+                answer: "C"
+            },
+            {
+                id: "MAT-13",
+                type: "single",
+                points: 5,
+                question: "Sebuah roti utuh dibagi menjadi 8 bagian sama besar. Jika diambil 3 bagian, pecahan yang menyatakan bagian tersebut adalah ....",
+                options: [
+                    { id: "A", text: frac(3, 5) },
+                    { id: "B", text: frac(3, 8) },
+                    { id: "C", text: frac(5, 8) },
+                    { id: "D", text: frac(8, 3) }
+                ],
+                answer: "B"
+            },
+            {
+                id: "MAT-14",
+                type: "single",
+                points: 5,
+                question: `Urutan pecahan ${frac(2, 5)}, ${frac(1, 5)}, dan ${frac(4, 5)} dari yang terkecil adalah ....`,
+                options: [
+                    { id: "A", text: `${frac(1, 5)}, ${frac(2, 5)}, ${frac(4, 5)}` },
+                    { id: "B", text: `${frac(4, 5)}, ${frac(2, 5)}, ${frac(1, 5)}` },
+                    { id: "C", text: `${frac(2, 5)}, ${frac(1, 5)}, ${frac(4, 5)}` },
+                    { id: "D", text: `${frac(1, 5)}, ${frac(4, 5)}, ${frac(2, 5)}` }
+                ],
+                answer: "A"
+            },
+            {
+                id: "MAT-15",
+                type: "single",
+                points: 5,
+                question: `Hasil dari ${frac(7, 9)} − ${frac(4, 9)} adalah ....`,
+                options: [
+                    { id: "A", text: frac(3, 9) },
+                    { id: "B", text: frac(11, 9) },
+                    { id: "C", text: frac(3, 18) },
+                    { id: "D", text: frac(4, 9) }
                 ],
                 answer: "A"
             },
 
-            // --- PILIHAN GANDA KOMPLEKS (9 - 11) ---
-            {
-                id: "MAT-09",
-                type: "multiple",
-                points: 6,
-                question: "Perhatikan bilangan-bilangan berikut! Manakah yang merupakan <b>faktor dari bilangan 24</b>? <i>(Pilih lebih dari satu jawaban yang benar)</i>",
-                options: [
-                    { id: "A", text: "3" },
-                    { id: "B", text: "5" },
-                    { id: "C", text: "8" },
-                    { id: "D", text: "12" }
-                ],
-                answer: ["A", "C", "D"]
-            },
-            {
-                id: "MAT-10",
-                type: "multiple",
-                points: 6,
-                question: "Manakah di antara pecahan berikut yang senilai dengan <b>3/5</b>? <i>(Pilih semua jawaban yang benar)</i>",
-                options: [
-                    { id: "A", text: "6/10" },
-                    { id: "B", text: "9/15" },
-                    { id: "C", text: "10/15" },
-                    { id: "D", text: "15/25" }
-                ],
-                answer: ["A", "B", "D"]
-            },
-            {
-                id: "MAT-11",
-                type: "multiple",
-                points: 6,
-                question: "Pernyataan yang benar mengenai sifat-sifat bangun datar <b>Persegi</b> adalah .... <i>(Pilih lebih dari satu)</i>",
-                options: [
-                    { id: "A", text: "Memiliki 4 sisi yang sama panjang" },
-                    { id: "B", text: "Memiliki 4 sudut siku-siku (90°)" },
-                    { id: "C", text: "Hanya memiliki 2 simetri lipat" },
-                    { id: "D", text: "Kedua diagonalnya berpotongan tegak lurus" }
-                ],
-                answer: ["A", "B", "D"]
-            },
-
-            // --- BENAR / SALAH (12 - 14) ---
-            {
-                id: "MAT-12",
-                type: "true_false",
-                points: 6,
-                question: "Tentukan apakah pernyataan mengenai perbandingan bilangan cacah berikut <b>Benar</b> atau <b>Salah</b>!",
-                statements: [
-                    { id: "S1", text: "54.320 > 54.230", answer: "Benar" },
-                    { id: "S2", text: "89.105 < 88.999", answer: "Salah" },
-                    { id: "S3", text: "70.000 + 5.000 + 40 + 2 = 75.042", answer: "Benar" }
-                ]
-            },
-            {
-                id: "MAT-13",
-                type: "true_false",
-                points: 6,
-                question: "Tentukan nilai kebenaran (<b>Benar</b> atau <b>Salah</b>) dari operasi hitung pecahan berikut!",
-                statements: [
-                    { id: "S1", text: "1/2 + 1/2 = 1", answer: "Benar" },
-                    { id: "S2", text: "3/4 − 1/2 = 1/4", answer: "Benar" },
-                    { id: "S3", text: "2/5 + 1/5 = 3/10", answer: "Salah" }
-                ]
-            },
-            {
-                id: "MAT-14",
-                type: "true_false",
-                points: 6,
-                question: "Perhatikan pernyataan tentang KPK dan FPB di bawah ini. Tentukan <b>Benar</b> atau <b>Salah</b>!",
-                statements: [
-                    { id: "S1", text: "Bilangan prima terkecil adalah 2.", answer: "Benar" },
-                    { id: "S2", text: "FPB dari 10 dan 15 adalah 30.", answer: "Salah" },
-                    { id: "S3", text: "KPK dari 4 dan 6 adalah 12.", answer: "Benar" }
-                ]
-            },
-
-            // --- MENJODOHKAN (15 - 16) ---
-            {
-                id: "MAT-15",
-                type: "matching",
-                points: 6,
-                question: "Pasangkan nama bangun datar di sebelah kiri dengan rumus <b>Luas</b> yang tepat di sebelah kanan!",
-                pairs: [
-                    { id: "P1", left: "Persegi", right: "sisi × sisi" },
-                    { id: "P2", left: "Persegi Panjang", right: "panjang × lebar" },
-                    { id: "P3", left: "Segitiga", right: "1/2 × alas × tinggi" }
-                ],
-                distractors: ["2 × (panjang + lebar)"]
-            },
+            // --- II. URAIAN (SOAL 16 - 20) ---
             {
                 id: "MAT-16",
-                type: "matching",
-                points: 6,
-                question: "Pasangkan operasi hitung bilangan di sebelah kiri dengan hasil yang sesuai di sebelah kanan!",
-                pairs: [
-                    { id: "P1", left: "25 × 40", right: "1.000" },
-                    { id: "P2", left: "4.500 : 9", right: "500" },
-                    { id: "P3", left: "125 × 8", right: "1.000" }
-                ],
-                distractors: ["2.500", "450"]
+                type: "essay",
+                points: 5,
+                question: "Hitunglah hasil perkalian berikut dengan cara bersusun:<br><b>15 × 24 = ....</b>",
+                placeholder: "Tuliskan langkah perkalian bersusun dan hasil akhirnya di sini...",
+                rubricAnswer: "15 × 24 = 360 (15 × 4 = 60, 15 × 20 = 300, 60 + 300 = 360)"
             },
-
-            // --- ISIAN SINGKAT (17 - 18) ---
             {
                 id: "MAT-17",
-                type: "short",
+                type: "essay",
                 points: 5,
-                question: "Sebuah kebun berbentuk persegi memiliki panjang sisi <b>15 meter</b>. Luas kebun tersebut adalah ... m². <i>(Tulis angkanya saja)</i>",
-                placeholder: "Contoh: 150",
-                answer: ["225"]
+                question: "Kerjakan soal berikut menggunakan pohon faktor (faktorisasi prima):<br><b>a.</b> Tentukan FPB dari <b>8</b> dan <b>12</b>!<br><b>b.</b> Tentukan KPK dari <b>8</b> dan <b>12</b>!",
+                placeholder: "Tuliskan jawaban bagian (a) dan (b) beserta faktorisasi primanya...",
+                rubricAnswer: "8 = 2³, 12 = 2² × 3. (a) FPB = 2² = 4; (b) KPK = 2³ × 3 = 24."
             },
             {
                 id: "MAT-18",
-                type: "short",
+                type: "essay",
                 points: 5,
-                question: "Bentuk pecahan paling sederhana dari <b>18/24</b> adalah .... <i>(Gunakan tanda garis miring /, contoh: 1/2)</i>",
-                placeholder: "Contoh: 2/3",
-                answer: ["3/4"]
+                question: "Kerjakan soal berikut menggunakan pohon faktor (faktorisasi prima):<br><b>a.</b> Tentukan FPB dari <b>30</b> dan <b>45</b>!<br><b>b.</b> Tentukan KPK dari <b>10</b> dan <b>15</b>!",
+                placeholder: "Tuliskan jawaban bagian (a) dan (b) beserta cara pengerjaannya...",
+                rubricAnswer: "(a) 30 = 2×3×5, 45 = 3²×5 → FPB = 3 × 5 = 15. (b) 10 = 2×5, 15 = 3×5 → KPK = 2 × 3 × 5 = 30."
             },
-
-            // --- URAIAN / ESAI (19 - 20) ---
             {
                 id: "MAT-19",
                 type: "essay",
-                points: 10,
-                question: "Lampu A menyala setiap <b>6 menit</b> sekali, sedangkan Lampu B menyala setiap <b>8 menit</b> sekali. Jika pada pukul <b>07.00</b> kedua lampu menyala bersama-sama, pada pukul berapa kedua lampu tersebut akan menyala bersama-sama lagi untuk kedua kalinya? Tuliskan langkah penyelesaiannya!",
-                placeholder: "Tuliskan cara dan jawaban lengkapmu di sini...",
-                rubricAnswer: "KPK dari 6 dan 8 adalah 24 menit. Pukul 07.00 + 24 menit = Pukul 07.24."
+                points: 5,
+                question: `Hitunglah penjumlahan dan pengurangan pecahan campuran berikut:<br><b>a.</b> 2 ${frac(1, 4)} + 1 ${frac(2, 4)} = .... <i>(tuliskan dalam bentuk pecahan campuran paling sederhana)</i><br><b>b.</b> 3 ${frac(3, 4)} − 1 ${frac(2, 4)} = .... <i>(tuliskan dalam bentuk pecahan campuran paling sederhana)</i>`,
+                placeholder: "Tuliskan langkah dan hasil untuk bagian (a) dan (b)...",
+                rubricAnswer: "(a) 2 1/4 + 1 2/4 = 3 3/4; (b) 3 3/4 - 1 2/4 = 2 1/4."
             },
             {
                 id: "MAT-20",
                 type: "essay",
-                points: 10,
-                question: "Ayah memiliki lahan berbentuk persegi panjang dengan panjang <b>20 meter</b> dan lebar <b>14 meter</b>. Di sekeliling lahan tersebut akan dipasang pagar kawat. Jika biaya pemasangan pagar adalah <b>Rp25.000,00 per meter</b>, berapa total biaya yang harus dikeluarkan Ayah? Jelaskan langkah perhitungannya!",
-                placeholder: "Tuliskan langkah menghitung keliling dan total biayanya di sini...",
-                rubricAnswer: "Keliling = 2 × (20 + 14) = 68 meter. Total biaya = 68 × Rp25.000 = Rp1.700.000,00."
+                points: 5,
+                question: `Perhatikan pecahan ${frac(4, 8)} dan ${frac(3, 6)}.<br><b>a.</b> Sederhanakan kedua pecahan tersebut menjadi bentuk paling sederhana!<br><b>b.</b> Apakah ${frac(4, 8)} dan ${frac(3, 6)} merupakan pecahan senilai? Jelaskan alasanmu!`,
+                placeholder: "Tuliskan jawaban penyederhanaan (a) dan penjelasan alasanmu (b)...",
+                rubricAnswer: "(a) 4/8 = 1/2 (dibagi 4) dan 3/6 = 1/2 (dibagi 3). (b) Ya, senilai karena setelah disederhanakan keduanya bernilai sama yaitu 1/2."
             }
         ];
 
@@ -1684,7 +1688,6 @@
                 timestamp: new Date().toISOString(),
                 namaSiswa: appState.studentName,
                 mataPelajaran: appState.subject,
-                guruMapel: EXAM_CONFIG.teacherName,
                 skorObjektif: evaluation.earnedObjectivePoints,
                 skorMaksimalObjektif: evaluation.maxObjectivePoints,
                 detailJawabanJSON: JSON.stringify(evaluation.detailedAnswers),
@@ -1765,4 +1768,3 @@
     </script>
 </body>
 </html>
-
